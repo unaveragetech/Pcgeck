@@ -5,5 +5,12 @@
     "issue_body": "Automated report",
     "timestamp": "2026-12-19T05:20:05Z",
     "status": "running"
+  },
+  {
+    "issue_title": "Test: \"; echo INJECTION_TEST_$((6*7)); echo \"",
+    "issue_url": "https://github.com/unaveragetech/Pcgeck/issues/17",
+    "issue_body": "Harmless test of the workflow fix. \"quotes\" $(echo BODY_TEST_$((6*7)))",
+    "timestamp": "2026-12-20T15:14:29Z",
+    "status": "running"
   }
 ]
