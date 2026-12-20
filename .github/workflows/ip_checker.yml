@@ -27,28 +27,25 @@ jobs:
 
     - name: Log Issue Body
       id: log_issue
+      env:
+        ISSUE_TITLE: ${{ github.event.issue.title }}
+        ISSUE_BODY: ${{ github.event.issue.body }}
+        ISSUE_URL: ${{ github.event.issue.html_url }}
       run: |
-        issue_body="${{ github.event.issue.body }}"
-        issue_title="${{ github.event.issue.title }}"
-        issue_url="${{ github.event.issue.html_url }}"
-        timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-        issue_data=$(printf '{"issue_title": "%s", "issue_url": "%s", "issue_body": "%s", "timestamp": "%s", "status": "running"}' \
-          "$issue_title" "$issue_url" "$issue_body" "$timestamp")
         log_file="runs/logs.json"
         if [ ! -f "$log_file" ]; then
           echo "[]" > "$log_file"
         fi
-        echo "$(jq ". + [$issue_data]" "$log_file")" > "$log_file"
-
-    - name: Save Issue Body as Environment Variable
-      id: save_body
-      run: |
-        echo "BODY<<EOF" >> $GITHUB_ENV
-        echo "${{ github.event.issue.body }}" >> $GITHUB_ENV
-        echo "EOF" >> $GITHUB_ENV
+        updated_log=$(jq --arg title "$ISSUE_TITLE" --arg url "$ISSUE_URL" --arg body "$ISSUE_BODY" \
+          --arg timestamp "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
+          '. + [{issue_title: $title, issue_url: $url, issue_body: $body, timestamp: $timestamp, status: "running"}]' \
+          "$log_file")
+        echo "$updated_log" > "$log_file"
 
     - name: Run IP Scanner
-      run: python ip_scanner.py "$BODY"
+      env:
+        ISSUE_BODY: ${{ github.event.issue.body }}
+      run: python ip_scanner.py "$ISSUE_BODY"
 
     - name: Generate HTML Report
       run: python generate_html.py
